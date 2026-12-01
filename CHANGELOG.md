@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.5.2 - 2026-11-24
+
+- Addressed Moodle Code Checker and XMLDB validation issues in browser redirect tickets, cleanup tasks and API routes.
+- Updated isolated browser-link test code and removed the standalone secure-browser-links CI workflow.
+- Updated release metadata.
+
+**Comparison:** [1.5.1...1.5.2](https://github.com/EduardoKrausME/moodle-local_kopere_mobile/compare/1.5.1...1.5.2)
+
 ## 1.5.1 - 2026-11-21
 
 - Added secure external browser links with redirect handling and a cleanup task.
