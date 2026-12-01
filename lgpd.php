@@ -29,8 +29,21 @@ global $DB, $PAGE, $OUTPUT, $COURSE;
 
 $PAGE->set_context(context_system::instance());
 
+$PAGE->set_url(new moodle_url("/local/kopere_mobile/lgpd.php"));
+$PAGE->set_pagelayout("base");
+$PAGE->set_title(get_string("lgpd_title", "local_kopere_mobile"));
+$PAGE->set_heading(get_string("lgpd_title", "local_kopere_mobile"));
+
+require_login();
+
+$submitted = data_submitted();
+$motivo = null;
+if (isset($submitted->motivo)) {
+    $motivo = is_string($submitted->motivo) ? clean_param($submitted->motivo, PARAM_RAW) : "";
+}
+
 $messagesendok = false;
-if (isset($_POST["motivo"][10])) {
+if ($motivo !== null && strlen($motivo) >= 11) {
     require_sesskey();
     unset($_SESSION["USER"]->sesskey);
 
@@ -38,7 +51,7 @@ if (isset($_POST["motivo"][10])) {
         "Nome completo: " . fullname($USER) . "\n" .
         "Perfil do aluno: {$CFG->wwwroot}/user/profile.php?id={$USER->id} para acesso e exclusão\n" .
         "E-mail cadastrado: {$USER->email}\n" .
-        "Motivo da exclusão:\n{$_POST["motivo"]}";
+        "Motivo da exclusão:\n" . s($motivo);
 
     $userto = (object)[
         "id" => 1,
@@ -77,18 +90,11 @@ if (isset($_POST["motivo"][10])) {
     $messagesendok = true;
 }
 
-$PAGE->set_url(new moodle_url("/local/kopere_mobile/lgpd.php"));
-$PAGE->set_pagelayout("base");
-$PAGE->set_title(get_string("lgpd_title", "local_kopere_mobile"));
-$PAGE->set_heading(get_string("lgpd_title", "local_kopere_mobile"));
-
-require_login();
-
 echo $OUTPUT->header();
 
 $lgpdemail = get_config("local_kopere_mobile", "lgpd_email");
 if (isset($lgpdemail[5])) {
-    if (isset($_POST["motivo"]) && strlen($_POST["motivo"]) < 11) {
+    if ($motivo !== null && strlen($motivo) < 11) {
         echo "<div class='alert alert-danger'>Motivo é obrigatório</div>";
     }
     if ($messagesendok) {
